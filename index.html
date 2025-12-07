@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meshari UI</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="shortcut icon" href="#">
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/jsm/"
+        }
+    }
+    </script>
+    <script src="https://unpkg.com/mqtt@4.3.7/dist/mqtt.min.js"></script>
+    <script type="module" src="script.js"></script>
+</head>
+
+<body>
+    <!-- MQTT Connection Status Indicator -->
+    <div id="mqttStatus" style="
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: rgba(0,0,0,0.8);
+        color: #ff0000;
+        padding: 10px 20px;
+        border-radius: 5px;
+        font-weight: bold;
+        font-size: 14px;
+        z-index: 1000;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+    ">🔴 Disconnected</div>
+
+    <div class="container">
+        <!-- Column 1 Wrapper -->
+        <div class="column-1-wrapper">
+            <img src="img/logo.png" alt="Logo" class="slider-logo">
+            <div class="section sliders-section">
+                <div class="section-title">
+                    Sliders
+                    <div>
+                        <button class="reset-sliders-btn" id="resetSlidersBtn">Reset</button>
+                    </div>
+                </div>
+                <!-- Update each slider wrapper section to include both displays -->
+                <div class="slider-wrapper">
+                    <div class="slider-label">Shoulder Blade (4)</div>
+                    <input type="range" class="slider" min="-90" max="90" value="0" step="0.1">
+                    <div class="value-displays">
+                        <span class="slider-value-display degree-display">0.0°</span>
+                        <span class="slider-value-display radian-display">0.00 rad</span>
+                    </div>
+                </div>
+                <div class="slider-wrapper">
+                    <div class="slider-label">Shoulder (3)</div>
+                    <input type="range" class="slider" min="0" max="90" value="0" step="0.1">
+                    <div class="value-displays">
+                        <span class="slider-value-display degree-display">0.0°</span>
+                        <span class="slider-value-display radian-display">0.00 rad</span>
+                    </div>
+                </div>
+                <div class="slider-wrapper">
+                    <div class="slider-label">Biceps (5)</div>
+                    <input type="range" class="slider" min="-45" max="45" value="0" step="0.1">
+                    <div class="value-displays">
+                        <span class="slider-value-display degree-display">0.0°</span>
+                        <span class="slider-value-display radian-display">0.00 rad</span>
+                    </div>
+                </div>
+                <div class="slider-wrapper">
+                    <div class="slider-label">Elbow (2)</div>
+                    <input type="range" class="slider" min="0" max="90" value="0" step="0.1">
+                    <div class="value-displays">
+                        <span class="slider-value-display degree-display">0.0°</span>
+                        <span class="slider-value-display radian-display">0.00 rad</span>
+                    </div>
+                </div>
+                <div class="slider-wrapper">
+                    <div class="slider-label">Forearmlow (6)</div>
+                    <input type="range" class="slider" min="0" max="90" value="0" step="0.1">
+                    <div class="value-displays">
+                        <span class="slider-value-display degree-display">0.0°</span>
+                        <span class="slider-value-display radian-display">0.00 rad</span>
+                    </div>
+                </div>
+                <div class="slider-wrapper">
+                    <div class="slider-label">Knuckle (7)</div>
+                    <input type="range" class="slider" min="-45" max="45" value="0" step="0.1">
+                    <div class="value-displays">
+                        <span class="slider-value-display degree-display">0.0°</span>
+                        <span class="slider-value-display radian-display">0.00 rad</span>
+                    </div>
+                </div>
+                <div class="slider-wrapper">
+                    <div class="slider-label">Palm (8)</div>
+                    <input type="range" class="slider" min="0" max="60" value="0" step="0.1">
+                    <div class="value-displays">
+                        <span class="slider-value-display degree-display">0.0°</span>
+                        <span class="slider-value-display radian-display">0.00 rad</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Column 2 Wrapper -->
+        <div class="column-2-wrapper">
+            <div class="section fingers-section">
+                <div class="section-title">Open/Close Fingers</div>
+                <div class="fingers-buttons">
+                    <button class="finger-btn">Open Fingers</button>
+                    <button class="finger-btn">Close Fingers</button>
+                </div>
+            </div>
+
+            <div class="section showcase-section">
+                <div class="section-title">Live IsaacSim Showcase window</div>
+                <div class="showcase-window" id="isaacSimWindow">
+                    <div class="axis-indicator">
+                        <div class="axis-label" style="color: #ff0000;">X</div>
+                        <div class="axis-label" style="color: #00ff00;">Y</div>
+                        <div class="axis-label" style="color: #0000ff;">Z</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Column 3 Wrapper -->
+        <div class="column-3-wrapper">
+            <!-- Placeholder for column3 row1 -->
+            <div class="section placeholder-section">
+                <div class="section-title"></div>
+                <div style="font-size: 12px; text-align: center; padding: 40px;">
+                </div>
+            </div>
+            <!-- <div class="section movement-section">
+            <div class="section-title">Movement Buttons</div>
+            <div class="movement-grid">
+                <button class="movement-btn" id="grabWaterBtn">Grab Water</button>
+                <button class="movement-btn" disabled>Pour Wanter</button>
+                <button class="movement-btn" id="armMovementBtn">Arm Movement</button>
+                <button class="movement-btn" id="helloMovementBtn">Hello Movement</button>
+            </div>
+        </div> -->
+
+            <!-- Bottom section matching IsaacSim window height -->
+            <div class="section individual-fingers-section">
+                <div class="section-title">Individual Finger Control</div>
+                <div class="individual-fingers-grid">
+                    <div class="individual-finger-wrapper">
+                        <div class="individual-finger-value-displays">
+                            <span class="individual-finger-value-display degree-display">0.0°</span>
+                        </div>
+                        <button class="individual-finger-btn">Move Index</button>
+                    </div>
+                    <div class="individual-finger-wrapper">
+                        <div class="individual-finger-value-displays">
+                            <span class="individual-finger-value-display degree-display">0.0°</span>
+                        </div>
+                        <button class="individual-finger-btn">Move Middle</button>
+                    </div>
+                    <div class="individual-finger-wrapper">
+                        <div class="individual-finger-value-displays">
+                            <span class="individual-finger-value-display degree-display">0.0°</span>
+                        </div>
+                        <button class="individual-finger-btn">Move Ring</button>
+                    </div>
+                    <div class="individual-finger-wrapper">
+                        <div class="individual-finger-value-displays">
+                            <span class="individual-finger-value-display degree-display">0.0°</span>
+                        </div>
+                        <button class="individual-finger-btn">Move Pinky</button>
+                    </div>
+                    <div class="individual-finger-wrapper">
+                        <div class="individual-finger-value-displays">
+                            <span class="individual-finger-value-display degree-display">0.0°</span>
+                        </div>
+                        <button class="individual-finger-btn">Move Thumb</button>
+                    </div>
+                    <div class="individual-finger-wrapper">
+                        <div class="individual-finger-value-displays">
+                            <span class="individual-finger-value-display degree-display">0.0°</span>
+                        </div>
+                        <button class="individual-finger-btn">Move Thumb Sideways</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>
